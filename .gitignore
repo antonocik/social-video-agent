@@ -10,3 +10,7 @@ data/
 *.wav
 *.png
 !assets/**/*.png
+
+*.egg-info/
+build/
+dist/

@@ -1,2 +1,0 @@
-[console_scripts]
-sva = social_video_agent.cli:main
