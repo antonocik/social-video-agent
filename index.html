@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Video Agent — Hubungkan akun media sosial</title>
+<meta name="description" content="Dashboard satu klik untuk menghubungkan YouTube, TikTok, Facebook, dan Instagram ke Social Video Agent.">
+<meta name="theme-color" content="#080b11">
+<meta property="og:title" content="Social Video Agent — Hubungkan akun media sosial">
+<meta property="og:description" content="Satu klik untuk memberi izin upload. Token disimpan lokal dan dipakai otomatis oleh agent.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23080b11'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff6a4d'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#080b11; --panel:#111621; --panel-2:#161c28; --line:rgba(255,255,255,.09);
+    --text:#eef2f8; --muted:#9aa6ba; --brand:#ff6a4d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); background:
+      radial-gradient(900px 520px at 10% -10%, rgba(255,90,60,.16), transparent 60%),
+      radial-gradient(800px 500px at 96% 0%, rgba(64,120,255,.14), transparent 55%),
+      var(--bg);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+  }
+  a{color:inherit}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  [hidden]{display:none!important}
+
+  .nav{position:sticky;top:0;z-index:30;background:rgba(8,11,17,.72);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:62px}
+  .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:11.5px;
+    letter-spacing:.16em;font-weight:700;color:#ffb39f;text-transform:uppercase}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);
+    box-shadow:0 0 0 4px rgba(255,106,77,.14)}
+  .nav nav{display:flex;align-items:center;gap:20px;font-size:13.5px;color:var(--muted)}
+  .nav nav a{text-decoration:none;transition:color .15s}
+  .nav nav a:hover{color:var(--text)}
+  .nav .gh{border:1px solid var(--line);border-radius:8px;padding:6px 11px;color:var(--text)}
+  @media(max-width:640px){.nav nav a:not(.gh){display:none}}
+
+  .hero{padding:72px 22px 30px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:#ffb39f;background:rgba(255,90,60,.1);
+    border:1px solid rgba(255,90,60,.22);padding:7px 12px;border-radius:999px}
+  .hero h1{margin:20px 0 10px;font-size:clamp(38px,6.2vw,66px);line-height:1.02;
+    letter-spacing:-.04em;max-width:820px}
+  .lede{margin:0;max-width:650px;color:#c6d0df;font-size:clamp(15px,1.8vw,18px)}
+  .lede code{font-size:.88em;background:rgba(255,255,255,.07);border:1px solid var(--line);
+    padding:2px 6px;border-radius:6px;white-space:nowrap}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .hint{margin:14px 0 0;color:var(--muted);font-size:12.5px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 16px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--text);font:inherit;font-weight:600;
+    font-size:14px;text-decoration:none;cursor:pointer;transition:transform .15s,filter .15s,background .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,#ff6a4d,#ff8a3c);border-color:transparent;
+    color:#1a0d08;box-shadow:0 12px 26px rgba(255,106,77,.22)}
+  .btn.ghost{background:rgba(255,255,255,.03)}
+  .btn.tiny{padding:6px 10px;font-size:12px;border-radius:8px}
+  .btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid #ffb39f;outline-offset:3px}
+
+  section{padding:34px 0}
+  .section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+    gap:16px;margin-bottom:18px}
+  .section-head h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+  .section-head p{margin:0;color:var(--muted);font-size:13.5px}
+
+  .progress{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .bar{width:120px;height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar span{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ff6a4d,#ffb13c);transition:width .35s ease}
+
+  .demo-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;
+    margin:0 0 16px;padding:10px 14px;border-radius:11px;font-size:12.5px;color:#ffd6a6;
+    background:rgba(255,177,60,.09);border:1px solid rgba(255,177,60,.26)}
+  .demo-banner button{background:none;border:0;color:#ffd6a6;text-decoration:underline;
+    cursor:pointer;font:inherit}
+
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .card{position:relative;background:linear-gradient(160deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:18px;padding:20px;
+    box-shadow:0 18px 40px rgba(0,0,0,.28);overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:2px;
+    background:linear-gradient(90deg,var(--brand),transparent 70%);opacity:.9}
+  .card-head{display:flex;align-items:center;gap:12px}
+  .icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+    color:var(--brand);background:var(--soft);border:1px solid color-mix(in srgb,var(--brand) 26%,transparent)}
+  .icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .titles{flex:1;min-width:0}
+  .name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .titles h3{margin:1px 0 3px;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+  .titles p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45}
+  .pill{flex:none;font-size:11px;padding:5px 9px;border-radius:999px;border:1px solid transparent}
+  .pill.off{color:#9aa6ba;background:rgba(255,255,255,.05);border-color:var(--line)}
+  .pill.demo{color:#ffd6a6;background:rgba(255,177,60,.1);border-color:rgba(255,177,60,.3)}
+  .account{margin:16px 0 12px;color:var(--muted);font-size:12.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .account.on{color:#c9d4e3}
+  .actions{display:flex;gap:8px}
+  .btn.connect{flex:1;background:var(--brand);color:var(--ink);border-color:transparent}
+  .btn.connect:hover{filter:brightness(1.06)}
+  .btn.disconnect{color:var(--muted)}
+  .need{margin:10px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
+  .need code{color:#ffd6a6;background:rgba(255,177,60,.08);border:1px solid rgba(255,177,60,.18);
+    padding:1px 5px;border-radius:5px;font-size:10.5px}
+  details{border-top:1px solid var(--line);margin-top:14px;padding-top:11px}
+  summary{cursor:pointer;color:var(--muted);font-size:12px;list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸";transition:transform .15s}
+  details[open] summary::before{transform:rotate(90deg)}
+  .detail-grid{display:grid;gap:10px;margin-top:11px}
+  .k{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7d8aa0;margin-bottom:4px}
+  .plain{font-size:12px;color:#c6d0df}
+  .copy-row{display:flex;align-items:center;gap:8px}
+  .copy-row code{flex:1;overflow:auto;white-space:nowrap;font-size:11.5px;color:#c6d0df;
+    background:rgba(255,255,255,.05);border:1px solid var(--line);padding:7px 9px;border-radius:8px}
+  .copy{background:rgba(255,255,255,.06);color:#cfd8e6;border:1px solid var(--line);
+    border-radius:7px;font-size:11px;padding:5px 8px;cursor:pointer;font-family:inherit}
+
+  .panel{background:linear-gradient(160deg,rgba(22,28,40,.9),rgba(16,20,29,.9));
+    border:1px solid var(--line);border-radius:18px;padding:26px}
+  .panel h2{margin:0 0 10px;font-size:22px;letter-spacing:-.02em}
+  .panel p{margin:0;color:#c6d0df;max-width:760px}
+  .reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+  @media(max-width:760px){.reasons{grid-template-columns:1fr}}
+  .reason{padding:14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .reason b{display:block;font-size:13px;margin-bottom:4px}
+  .reason span{color:var(--muted);font-size:12.5px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{position:relative;padding:20px;border-radius:16px;background:var(--panel);
+    border:1px solid var(--line)}
+  .step .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;
+    background:rgba(255,106,77,.12);border:1px solid rgba(255,106,77,.3);color:#ffb39f;
+    font-size:12px;font-weight:700;margin-bottom:10px}
+  .step h3{margin:0 0 6px;font-size:14.5px}
+  .step p{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+  pre{margin:0;background:#0b0f16;border:1px solid var(--line);border-radius:10px;
+    padding:11px 12px;overflow:auto;font-size:11.5px;line-height:1.6;color:#d7e0ec}
+  .pre-row{display:flex;align-items:flex-start;gap:6px}
+  .pre-row pre{flex:1}
+  .pre-row .copy{margin-top:2px}
+
+  .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+  @media(max-width:860px){.features{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.features{grid-template-columns:1fr}}
+  .feature{padding:16px;border-radius:13px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+  .feature b{display:block;font-size:13.5px;margin-bottom:4px}
+  .feature span{color:var(--muted);font-size:12.5px}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:18px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b97ab;
+    background:rgba(255,255,255,.03);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td code{font-size:11.5px;color:#ffd6a6;background:rgba(255,177,60,.07);
+    border:1px solid rgba(255,177,60,.16);padding:1px 5px;border-radius:5px;white-space:nowrap}
+
+  footer{border-top:1px solid var(--line);margin-top:34px;padding:26px 0 40px;color:var(--muted);font-size:12px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+  footer a{color:#c6d0df;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  .modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(4,7,12,.74);
+    backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+  .modal{position:relative;width:min(540px,100%);background:linear-gradient(160deg,#171e2b,#10141d);
+    border:1px solid var(--line);border-radius:18px;padding:26px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55)}
+  .modal-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:8px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);
+    font-size:16px;line-height:1;cursor:pointer}
+  .modal h3{margin:14px 0 8px;font-size:21px;letter-spacing:-.02em}
+  .modal p{margin:0 0 14px;color:#c6d0df;font-size:13.5px}
+  .modal .code-row{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+  .modal .code-row code{flex:1;background:#0b0f16;border:1px solid var(--line);
+    padding:10px 12px;border-radius:9px;font-size:12px;overflow:auto;white-space:nowrap}
+  .modal-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .modal-note{margin:14px 0 0;color:var(--muted);font-size:11.5px}
+  .modal-note a{color:#ffb39f}
+
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="dot"></span> Social Video Agent</a>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#mulai">Cara pakai</a>
+      <a href="#platform">Platform</a>
+      <a class="gh" href="https://github.com/antonocik/social-video-agent">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <span class="eyebrow">● Pratinjau statis · GitHub Pages</span>
+    <h1>Hubungkan akun media sosial</h1>
+    <p class="lede">Satu klik untuk memberi izin upload. Token disimpan lokal di
+      <code>data/connections.json</code> dan dipakai otomatis oleh agent.</p>
+    <div class="cta">
+      <a class="btn primary" href="http://127.0.0.1:8000">Buka dashboard lokal</a>
+      <a class="btn ghost" href="#mulai">Cara menjalankan</a>
+    </div>
+    <p class="hint">Halaman ini hanya pratinjau. Tombol <b>Hubungkan</b> aktif setelah
+      dashboard lokal berjalan di komputer Anda.</p>
+  </section>
+
+  <section id="dashboard" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Dashboard</h2>
+        <p>Status koneksi tiap platform.</p>
+      </div>
+      <div class="progress">
+        <span id="progressLabel">0 / 4 terhubung</span>
+        <div class="bar"><span id="progressBar"></span></div>
+        <button class="btn tiny" id="demoToggle" type="button">Isi demo</button>
+      </div>
+    </div>
+
+    <div class="demo-banner" id="demoBanner" hidden>
+      <span><b>Mode demo.</b> Status di bawah hanya simulasi visual, tidak ada akun yang terhubung dan tidak ada video yang diunggah.</span>
+      <button type="button" id="resetDemo">Reset demo</button>
+    </div>
+
+    <div class="grid" id="cards"></div>
+    <noscript><p class="hint">Aktifkan JavaScript untuk melihat kartu platform.</p></noscript>
+  </section>
+
+  <section id="kenapa" class="wrap">
+    <div class="panel">
+      <h2>Kenapa tombolnya tidak connect langsung di halaman ini?</h2>
+      <p>GitHub Pages hanya menyajikan file statis. Pertukaran kode OAuth membutuhkan
+        <b>client secret</b>, callback server, dan tempat menyimpan token — tiga hal yang
+        tidak boleh diletakkan di halaman publik.</p>
+      <div class="reasons">
+        <div class="reason"><b>Client secret</b><span>Hanya boleh ada di server atau komputer Anda, bukan di HTML publik.</span></div>
+        <div class="reason"><b>Callback</b><span>Google, TikTok, dan Meta mengirim kode ke <code>/callback/&lt;platform&gt;</code> yang harus menerima request.</span></div>
+        <div class="reason"><b>Token</b><span>Refresh token disimpan lokal dengan permission 0600 agar tidak bisa dibaca situs lain.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mulai" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Jalankan dalam 3 langkah</h2>
+        <p>Butuh Python 3.11+ dan ffmpeg. Setelah jalan, halaman lokal memakai tampilan yang sama dengan pratinjau ini.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="num">1</span>
+        <h3>Pasang</h3>
+        <p>Clone repo dan install paketnya.</p>
+        <div class="pre-row">
+          <pre><code>git clone https://github.com/antonocik/social-video-agent.git
+cd social-video-agent
+pip install -e ".[llm,dev]"</code></pre>
+          <button class="copy" data-copy='git clone https://github.com/antonocik/social-video-agent.git
+cd social-video-agent
+pip install -e ".[llm,dev]"'>Salin</button>
+        </div>
+      </div>
+      <div class="step">
+        <span class="num">2</span>
+        <h3>Isi kredensial aplikasi</h3>
+        <p>Satu kali saja. Token akun diisi otomatis oleh tombol Hubungkan.</p>
+        <div class="pre-row">
+          <pre><code>cp .env.example .env
+# isi YT_CLIENT_ID, TIKTOK_CLIENT_KEY,
+# FB_APP_ID, dan secret masing-masing</code></pre>
+          <button class="copy" data-copy="cp .env.example .env">Salin</button>
+        </div>
+      </div>
+      <div class="step">
+        <span class="num">3</span>
+        <h3>Buka dashboard</h3>
+        <p>Lalu klik Hubungkan di tiap kartu.</p>
+        <div class="pre-row">
+          <pre><code>python -m social_video_agent web</code></pre>
+          <button class="copy" data-copy="python -m social_video_agent web">Salin</button>
+        </div>
+        <p style="margin-top:10px">Buka <a href="http://127.0.0.1:8000" style="color:#ffb39f">http://127.0.0.1:8000</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Yang dilakukan agent</h2>
+        <p>Dari topik sampai video terunggah, tanpa edit manual.</p>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature"><b>Naskah otomatis</b><span>LLM OpenAI-compatible, fallback template Bahasa Indonesia.</span></div>
+      <div class="feature"><b>Narasi suara</b><span>edge-tts gratis, tanpa API key.</span></div>
+      <div class="feature"><b>Video vertikal</b><span>1080×1920, H.264 + AAC, animasi dan caption.</span></div>
+      <div class="feature"><b>Upload 4 platform</b><span>YouTube Shorts, TikTok, Facebook Reels, Instagram Reels.</span></div>
+      <div class="feature"><b>Token aman</b><span>Disimpan lokal 0600, tidak pernah masuk repo.</span></div>
+      <div class="feature"><b>Riwayat</b><span>Setiap publikasi dicatat di data/publish_history.jsonl.</span></div>
+    </div>
+  </section>
+
+  <section id="platform" class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Yang perlu disiapkan sekali</h2>
+        <p>Daftarkan redirect URI di portal developer masing-masing.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Platform</th><th>Variabel</th><th>Redirect URI</th><th>Portal</th></tr></thead>
+        <tbody>
+          <tr><td>YouTube</td><td><code>YT_CLIENT_ID</code> <code>YT_CLIENT_SECRET</code></td><td><code>http://127.0.0.1:8000/callback/youtube</code></td><td>console.cloud.google.com</td></tr>
+          <tr><td>TikTok</td><td><code>TIKTOK_CLIENT_KEY</code> <code>TIKTOK_CLIENT_SECRET</code></td><td><code>http://127.0.0.1:8000/callback/tiktok</code></td><td>developers.tiktok.com</td></tr>
+          <tr><td>Facebook</td><td><code>FB_APP_ID</code> <code>FB_APP_SECRET</code></td><td><code>http://127.0.0.1:8000/callback/facebook</code></td><td>developers.facebook.com</td></tr>
+          <tr><td>Instagram</td><td><code>FB_APP_ID</code> <code>FB_APP_SECRET</code></td><td><code>http://127.0.0.1:8000/callback/instagram</code></td><td>developers.facebook.com</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">TikTok dan Meta mewajibkan HTTPS untuk redirect URI produksi. Untuk uji lokal,
+      jalankan di belakang tunnel: <code>python -m social_video_agent web --base-url https://xxxx.ngrok-free.app</code>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Social Video Agent · dibuat dengan Python, ffmpeg, dan edge-tts.</span>
+    <span><a href="https://github.com/antonocik/social-video-agent">Repo GitHub</a> ·
+      <a href="https://github.com/antonocik/social-video-agent#readme">README</a></span>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-x" type="button" id="modalClose" aria-label="Tutup">×</button>
+    <span class="eyebrow">Butuh server lokal</span>
+    <h3 id="modalTitle">Hubungkan akun</h3>
+    <p id="modalText">GitHub Pages hanya file statis, jadi pertukaran token OAuth harus
+      dilakukan oleh dashboard lokal. Jalankan perintah ini di komputer Anda:</p>
+    <div class="code-row">
+      <code id="modalCmd">python -m social_video_agent web</code>
+      <button class="copy" type="button" id="modalCopy">Salin</button>
+    </div>
+    <div class="modal-actions">
+      <a class="btn primary" id="modalOpen" href="http://127.0.0.1:8000">Buka dashboard lokal</a>
+      <a class="btn ghost" id="modalConnect" href="http://127.0.0.1:8000">Mulai koneksi</a>
+    </div>
+    <p class="modal-note">Belum punya kredensial aplikasi? Lihat
+      <a href="#platform">tabel platform</a>. Ingin melihat tampilan terhubung?
+      <button class="copy" type="button" id="modalDemo" style="border:0;background:none;color:#ffb39f;text-decoration:underline;padding:0">Simulasikan</button>.</p>
+  </div>
+</div>
+
+<script>
+const PLATFORMS = [
+  {
+    name:'youtube', label:'YouTube', desc:'Upload otomatis sebagai Shorts',
+    color:'#ff3b30', soft:'rgba(255,59,48,.14)', ink:'#fff',
+    env:'YT_CLIENT_ID, YT_CLIENT_SECRET', portal:'console.cloud.google.com',
+    account:'Demo · Channel Anda',
+    icon:'<svg viewBox="0 0 24 24"><path d="M22 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.5A2.5 2.5 0 0 0 2.4 7.3C2 8.8 2 12 2 12s0 3.2.4 4.7a2.5 2.5 0 0 0 1.8 1.8C5.7 19 12 19 12 19s6.3 0 7.8-.5a2.5 2.5 0 0 0 1.8-1.8C22 15.2 22 12 22 12Z"/><path d="m10 15 5-3-5-3v6Z"/></svg>'
+  },
+  {
+    name:'tiktok', label:'TikTok', desc:'Posting video vertikal ke TikTok',
+    color:'#25f4ee', soft:'rgba(37,244,238,.12)', ink:'#06201f',
+    env:'TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET', portal:'developers.tiktok.com',
+    account:'Demo · @akun-anda',
+    icon:'<svg viewBox="0 0 24 24"><path d="M9 18a5 5 0 1 0 5-5V3c1 3 3 5 6 5"/></svg>'
+  },
+  {
+    name:'facebook', label:'Facebook Reels', desc:'Reels ke Facebook Page',
+    color:'#1877f2', soft:'rgba(24,119,242,.14)', ink:'#fff',
+    env:'FB_APP_ID, FB_APP_SECRET', portal:'developers.facebook.com',
+    account:'Demo · Nama Page',
+    icon:'<svg viewBox="0 0 24 24"><path d="M14 21v-7h3l.5-3.5H14V8.3c0-1 .3-1.8 1.8-1.8H18V3.4c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.5v2.7H8V14h3v7"/></svg>'
+  },
+  {
+    name:'instagram', label:'Instagram Reels', desc:'Reels ke Instagram Business',
+    color:'#e1306c', soft:'rgba(225,48,108,.14)', ink:'#fff',
+    env:'FB_APP_ID, FB_APP_SECRET', portal:'developers.facebook.com',
+    account:'Demo · @akun.bisnis',
+    icon:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>'
+  }
+];
+
+const state = { demo: {} };
+const grid = document.getElementById('cards');
+const banner = document.getElementById('demoBanner');
+const progressLabel = document.getElementById('progressLabel');
+const progressBar = document.getElementById('progressBar');
+const demoToggle = document.getElementById('demoToggle');
+let modalPlatform = null;
+
+function cardHTML(p) {
+  const on = !!state.demo[p.name];
+  const pill = on
+    ? '<span class="pill demo">Terhubung · demo</span>'
+    : '<span class="pill off">Belum terhubung</span>';
+  const account = on ? p.account : 'Belum ada akun tersimpan';
+  const disconnect = on
+    ? `<button class="btn ghost disconnect" type="button" data-disconnect="${p.name}">Putuskan</button>`
+    : '';
+  const redirect = `http://127.0.0.1:8000/callback/${p.name}`;
+
+  return `
+  <article class="card" style="--brand:${p.color};--soft:${p.soft};--ink:${p.ink}">
+    <div class="card-head">
+      <div class="icon">${p.icon}</div>
+      <div class="titles">
+        <div class="name-row"><h3>${p.label}</h3>${pill}</div>
+        <p>${p.desc}</p>
+      </div>
+    </div>
+    <div class="account ${on ? 'on' : ''}">${account}</div>
+    <div class="actions">
+      <button class="btn connect" type="button" data-connect="${p.name}">${on ? 'Hubungkan ulang' : 'Hubungkan'}</button>
+      ${disconnect}
+    </div>
+    <p class="need">Butuh <code>${p.env}</code> di <code>.env</code> sebelum tombol ini bisa dipakai.</p>
+    <details>
+      <summary>Detail koneksi</summary>
+      <div class="detail-grid">
+        <div>
+          <span class="k">Redirect URI</span>
+          <div class="copy-row">
+            <code>${redirect}</code>
+            <button class="copy" type="button" data-copy="${redirect}">Salin</button>
+          </div>
+        </div>
+        <div><span class="k">Kredensial aplikasi</span><div class="plain">${p.env}</div></div>
+        <div><span class="k">Portal developer</span><div class="plain">${p.portal}</div></div>
+      </div>
+    </details>
+  </article>`;
+}
+
+function render() {
+  grid.innerHTML = PLATFORMS.map(cardHTML).join('');
+  const count = PLATFORMS.filter(p => state.demo[p.name]).length;
+  progressLabel.textContent = `${count} / ${PLATFORMS.length} terhubung${count ? ' · demo' : ''}`;
+  progressBar.style.width = `${(count / PLATFORMS.length) * 100}%`;
+  banner.hidden = count === 0;
+  demoToggle.textContent = count ? 'Reset demo' : 'Isi demo';
+}
+
+function setDemo(name, value) {
+  state.demo[name] = value;
+  render();
+}
+
+function resetDemo() {
+  state.demo = {};
+  render();
+}
+
+function openModal(name) {
+  const p = PLATFORMS.find(x => x.name === name);
+  if (!p) return;
+  modalPlatform = name;
+  document.getElementById('modalTitle').textContent = `Hubungkan ${p.label}`;
+  document.getElementById('modalConnect').href = `http://127.0.0.1:8000/connect/${name}`;
+  document.getElementById('modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('modalClose').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').hidden = true;
+  document.body.style.overflow = '';
+  modalPlatform = null;
+}
+
+async function copyText(text, button) {
+  const original = button.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Tersalin';
+  } catch (err) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    button.textContent = 'Tersalin';
+  }
+  setTimeout(() => { button.textContent = original; }, 1400);
+}
+
+document.addEventListener('click', event => {
+  const connect = event.target.closest('[data-connect]');
+  if (connect) { openModal(connect.dataset.connect); return; }
+
+  const disconnect = event.target.closest('[data-disconnect]');
+  if (disconnect) { setDemo(disconnect.dataset.disconnect, false); return; }
+
+  const copy = event.target.closest('[data-copy]');
+  if (copy) { copyText(copy.dataset.copy, copy); return; }
+
+  if (event.target.id === 'resetDemo') { resetDemo(); return; }
+  if (event.target.id === 'demoToggle') {
+    if (PLATFORMS.some(p => state.demo[p.name])) {
+      resetDemo();
+    } else {
+      PLATFORMS.forEach(p => { state.demo[p.name] = true; });
+      render();
+    }
+    return;
+  }
+  if (event.target.id === 'modalDemo' && modalPlatform) {
+    setDemo(modalPlatform, true);
+    closeModal();
+    document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  if (event.target.id === 'modalCopy') {
+    copyText('python -m social_video_agent web', event.target);
+    return;
+  }
+  if (event.target.id === 'modal' || event.target.id === 'modalClose') { closeModal(); }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !document.getElementById('modal').hidden) closeModal();
+});
+
+render();
+</script>
+</body>
+</html>

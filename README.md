@@ -7,6 +7,11 @@ Reels, dan Instagram Reels**.
 Cukup beri satu topik. Agent akan membuat hook, scene, caption, hashtag,
 merender video 1080×1920, dan mempublikasikannya.
 
+Pratinjau dashboard: **https://antonocik.github.io/social-video-agent/**
+
+> Halaman itu statis (GitHub Pages). Koneksi akun dan upload berjalan di
+> komputer Anda lewat dashboard lokal `sva web`.
+
 ```bash
 python -m social_video_agent produce --topic "Cara mengatur uang gaji 5 juta"
 ```
