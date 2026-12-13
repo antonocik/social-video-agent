@@ -22,6 +22,8 @@ python -m social_video_agent produce --topic "Cara mengatur uang gaji 5 juta"
   animasi zoom, kartu teks, caption, progress bar, dan musik latar.
 - **Upload 4 platform** — YouTube Data API v3, TikTok Content Posting API,
   Facebook Reels, dan Instagram Reels.
+- **Koneksi sekali klik** — dashboard `sva web` dengan tombol Hubungkan per
+  platform; token OAuth disimpan lokal dan langsung dipakai agent.
 - **Aman dicoba** — mode `--dry-run` memvalidasi konfigurasi tanpa mengunggah.
 - **Riwayat** — setiap publikasi dicatat di `data/publish_history.jsonl`.
 - **Agentic** — mode `agent` memakai tool calling: `generate_script`,
@@ -115,6 +117,47 @@ script.json    naskah lengkap
 card_XX.png    kartu tiap scene
 ```
 
+## Dashboard: hubungkan akun sekali klik
+
+Jalankan dashboard lokal:
+
+```bash
+sva web
+```
+
+Buka `http://127.0.0.1:8000`. Setiap platform punya tombol **Hubungkan**:
+
+- **YouTube** — login Google, simpan refresh token.
+- **TikTok** — OAuth v2 dengan PKCE; access token diperbarui otomatis.
+- **Facebook** dan **Instagram** — satu login Meta; Page dan akun Instagram
+  Business dideteksi otomatis.
+- **Putuskan** menghapus token dari `data/connections.json`.
+
+Token disimpan dengan permission `0600` dan langsung dipakai `sva produce` /
+`sva publish` tanpa mengedit `.env`.
+
+### Yang disiapkan sekali
+
+Isi kredensial aplikasi di `.env`:
+
+| Platform | Variabel | Redirect URI |
+| --- | --- | --- |
+| YouTube | `YT_CLIENT_ID`, `YT_CLIENT_SECRET` | `http://127.0.0.1:8000/callback/youtube` |
+| TikTok | `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET` | `http://127.0.0.1:8000/callback/tiktok` |
+| Facebook | `FB_APP_ID`, `FB_APP_SECRET` | `http://127.0.0.1:8000/callback/facebook` |
+| Instagram | `FB_APP_ID`, `FB_APP_SECRET` | `http://127.0.0.1:8000/callback/instagram` |
+
+TikTok dan Meta mewajibkan HTTPS untuk redirect URI. Untuk mencoba lokal,
+jalankan dashboard di belakang tunnel HTTPS:
+
+```bash
+sva web --base-url https://xxxx.ngrok-free.app
+```
+
+Daftarkan `https://xxxx.ngrok-free.app/callback/<platform>` di portal developer
+masing-masing. Aplikasi Meta/TikTok yang belum diaudit hanya bisa posting ke
+akun tester dengan visibilitas terbatas.
+
 ## Setup kredensial
 
 ### YouTube (Data API v3)
@@ -207,6 +250,7 @@ Catatan:
 | Perintah | Fungsi |
 | --- | --- |
 | `doctor` | Cek ffmpeg, font, TTS, LLM, dan kredensial platform |
+| `web` | Dashboard tombol Hubungkan untuk YouTube, TikTok, Facebook, Instagram |
 | `script --topic ...` | Buat naskah JSON saja |
 | `render --script ...` | Render naskah menjadi MP4 |
 | `publish --video ... --script ...` | Unggah video yang sudah ada |
@@ -265,7 +309,10 @@ Durasi tiap scene dihitung dari panjang audio narasi, minimal 2,5 detik.
 src/social_video_agent/
 ├── agent.py          orchestrator + tool calling
 ├── cli.py            antarmuka perintah
-├── config.py         pembacaan .env
+├── config.py         pembacaan .env + token tersimpan
+├── connections.py    penyimpanan token lokal
+├── oauth.py          alur OAuth YouTube/TikTok/Meta
+├── web.py            dashboard tombol Hubungkan
 ├── models.py         VideoScript / Scene
 ├── scriptwriter.py   LLM + template fallback
 ├── history.py        riwayat publikasi

@@ -6,6 +6,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from .connections import TokenStore
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
@@ -79,6 +81,11 @@ class YouTubeSettings:
 class TikTokSettings:
     access_token: str
     privacy_level: str
+    client_key: str = ""
+    client_secret: str = ""
+    refresh_token: str = ""
+    expires_at: float = 0.0
+    open_id: str = ""
 
     @property
     def configured(self) -> bool:
@@ -92,6 +99,8 @@ class MetaSettings:
     page_token: str
     ig_user_id: str
     ig_token: str
+    app_id: str = ""
+    app_secret: str = ""
 
     @property
     def facebook_configured(self) -> bool:
@@ -131,6 +140,11 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        store = TokenStore(_path("DATA_DIR", "data"))
+        yt = store.get("youtube")
+        tt = store.get("tiktok")
+        fb = store.get("facebook")
+        ig = store.get("instagram")
         return cls(
             llm=LLMSettings(
                 api_key=_env("LLM_API_KEY"),
@@ -154,20 +168,31 @@ class Settings:
             youtube=YouTubeSettings(
                 client_id=_env("YT_CLIENT_ID"),
                 client_secret=_env("YT_CLIENT_SECRET"),
-                refresh_token=_env("YT_REFRESH_TOKEN"),
+                refresh_token=_env("YT_REFRESH_TOKEN") or yt.get("refresh_token", ""),
                 privacy_status=_env("YT_PRIVACY_STATUS", "public"),
                 category_id=_env("YT_CATEGORY_ID", "22"),
             ),
             tiktok=TikTokSettings(
-                access_token=_env("TIKTOK_ACCESS_TOKEN"),
+                access_token=_env("TIKTOK_ACCESS_TOKEN") or tt.get("access_token", ""),
                 privacy_level=_env("TIKTOK_PRIVACY_LEVEL", "SELF_ONLY"),
+                client_key=_env("TIKTOK_CLIENT_KEY"),
+                client_secret=_env("TIKTOK_CLIENT_SECRET"),
+                refresh_token=_env("TIKTOK_REFRESH_TOKEN") or tt.get("refresh_token", ""),
+                expires_at=float(tt.get("expires_at") or 0),
+                open_id=tt.get("open_id", ""),
             ),
             meta=MetaSettings(
                 graph_version=_env("GRAPH_API_VERSION", "v23.0"),
-                page_id=_env("FB_PAGE_ID"),
-                page_token=_env("FB_PAGE_ACCESS_TOKEN"),
-                ig_user_id=_env("IG_USER_ID"),
-                ig_token=_env("IG_ACCESS_TOKEN"),
+                page_id=_env("FB_PAGE_ID") or fb.get("page_id", "") or ig.get("page_id", ""),
+                page_token=(
+                    _env("FB_PAGE_ACCESS_TOKEN")
+                    or fb.get("page_token", "")
+                    or ig.get("access_token", "")
+                ),
+                ig_user_id=_env("IG_USER_ID") or ig.get("ig_user_id", ""),
+                ig_token=_env("IG_ACCESS_TOKEN") or ig.get("access_token", ""),
+                app_id=_env("FB_APP_ID"),
+                app_secret=_env("FB_APP_SECRET"),
             ),
             storage=StorageSettings(
                 bucket=_env("S3_BUCKET"),

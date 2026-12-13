@@ -13,6 +13,7 @@ Instagram. Package ada di `src/social_video_agent`, CLI entry point `sva`.
 ```bash
 pip install -e ".[llm,dev]"       # instal dependensi
 python -m social_video_agent doctor
+python -m social_video_agent web --no-browser   # dashboard tombol Hubungkan
 python -m social_video_agent produce --topic "..." --dry-run
 python -m pytest -q
 ```
@@ -34,6 +35,11 @@ Butuh `ffmpeg`, `ffprobe`, dan font TrueType. Di Debian:
 - `platforms/*.py` — satu class per platform, semua mengembalikan
   `PublishResult` dan mendukung `dry_run=True` tanpa network.
 - `history.py` — JSONL di `data/publish_history.jsonl`.
+- `connections.py` + `oauth.py` — dashboard `sva web` menjalankan OAuth dan
+  menyimpan token di `data/connections.json` (0600). `Settings.from_env()`
+  menggabungkan token tersimpan dengan `.env`; env selalu menang.
+- `web.py` — server `http.server` stdlib, hanya di-import oleh perintah `web`.
+  State OAuth disimpan in-memory dan kedaluwarsa setelah 15 menit.
 
 ## Konvensi
 
@@ -62,6 +68,7 @@ Butuh `ffmpeg`, `ffprobe`, dan font TrueType. Di Debian:
 
 ## Kredensial
 
-Jangan commit `.env`. Variabel platform: `YT_*`, `TIKTOK_*`, `FB_*`, `IG_*`,
-`S3_*`. Helper OAuth ada di `scripts/youtube_oauth.py` dan
-`scripts/tiktok_token.py`.
+Jangan commit `.env` atau `data/connections.json`. Variabel platform: `YT_*`,
+`TIKTOK_*`, `FB_*`, `IG_*`, `S3_*`. Helper OAuth ada di
+`scripts/youtube_oauth.py` dan `scripts/tiktok_token.py`, tetapi alur utama
+sekarang lewat dashboard `sva web`.

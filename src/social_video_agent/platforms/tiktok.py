@@ -42,11 +42,20 @@ class TikTokPlatform(BasePlatform):
     def missing_config(self) -> list[str]:
         return [] if self.cfg.access_token else ["TIKTOK_ACCESS_TOKEN"]
 
+    def _access_token(self) -> str:
+        cfg = self.cfg
+        if cfg.refresh_token and cfg.expires_at and time.time() > cfg.expires_at - 120:
+            from ..oauth import refresh_tiktok
+
+            return refresh_tiktok(self.settings)["access_token"]
+        return cfg.access_token
+
     def publish(self, video: Path, script: VideoScript, *, dry_run: bool = False) -> PublishResult:
         if dry_run:
             return self._dry_run(script, video)
         if not self.cfg.access_token:
             raise PlatformError("TikTok is not configured; missing TIKTOK_ACCESS_TOKEN")
+        access_token = self._access_token()
 
         size = video.stat().st_size
         chunks = plan_chunks(size)
@@ -55,7 +64,7 @@ class TikTokPlatform(BasePlatform):
             "POST",
             INIT_URL,
             headers={
-                "Authorization": f"Bearer {self.cfg.access_token}",
+                "Authorization": f"Bearer {access_token}",
                 "Content-Type": "application/json; charset=UTF-8",
             },
             json={
@@ -115,7 +124,7 @@ class TikTokPlatform(BasePlatform):
                 "POST",
                 STATUS_URL,
                 headers={
-                    "Authorization": f"Bearer {self.cfg.access_token}",
+                    "Authorization": f"Bearer {access_token}",
                     "Content-Type": "application/json; charset=UTF-8",
                 },
                 json={"publish_id": publish_id},
