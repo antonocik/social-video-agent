@@ -153,11 +153,17 @@ def render_card(
 
     # Topic kicker
     kicker_font = load_font(int(height * 0.0145), bold=True)
-    kicker = strip_emoji(script.topic).upper()[:52]
-    spaced = " ".join(kicker)
-    while draw.textlength(spaced, font=kicker_font) > width - margin * 2 and len(kicker) > 8:
-        kicker = kicker[:-1].rstrip()
-        spaced = " ".join(kicker)
+    kicker = strip_emoji(script.topic).upper()
+    max_kicker_width = width - margin * 2
+    while (
+        draw.textlength(" ".join(kicker), font=kicker_font) > max_kicker_width
+        and kicker_font.size > int(height * 0.0095)
+    ):
+        kicker_font = load_font(kicker_font.size - 1, bold=True)
+    words = kicker.split()
+    while words and draw.textlength(" ".join(" ".join(words)), font=kicker_font) > max_kicker_width:
+        words.pop()
+    spaced = " ".join(" ".join(words))
     draw.text((margin, int(height * 0.165)), spaced, font=kicker_font, fill=(*accent_2, 255))
 
     # Headline
