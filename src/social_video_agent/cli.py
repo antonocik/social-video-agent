@@ -54,6 +54,21 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     return 0 if ffmpeg_available() else 1
 
 
+def cmd_web(args: argparse.Namespace) -> int:
+    settings = Settings.from_env()
+    settings.ensure_dirs()
+    from .web import serve
+
+    serve(
+        settings,
+        host=args.host,
+        port=args.port,
+        base_url=args.base_url,
+        open_browser=not args.no_browser,
+    )
+    return 0
+
+
 def cmd_script(args: argparse.Namespace) -> int:
     settings = Settings.from_env()
     script = Scriptwriter(settings).generate(
@@ -153,6 +168,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = sub.add_parser("doctor", help="Check ffmpeg, fonts, LLM and platform credentials")
     doctor.set_defaults(func=cmd_doctor)
+
+    web = sub.add_parser("web", help="Open the one-click social account connection dashboard")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8000)
+    web.add_argument("--base-url", default="", help="Public URL when using an HTTPS tunnel")
+    web.add_argument("--no-browser", action="store_true")
+    web.set_defaults(func=cmd_web)
 
     script = sub.add_parser("script", help="Generate a video script")
     script.add_argument("--topic", required=True)
